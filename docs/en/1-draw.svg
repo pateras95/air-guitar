@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui,sans-serif">
+  <defs>
+    <radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#4ff" stop-opacity=".6"/><stop offset="1" stop-color="#4ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="300" fill="#05070d"/>
+  <text x="320" y="34" fill="#cfe" font-size="20" text-anchor="middle" font-weight="300" letter-spacing="3">1 · PINCH AND PULL = NEW STRING</text>
+  <line x1="130" y1="170" x2="500" y2="170" stroke="#4ff" stroke-opacity=".2" stroke-width="14" stroke-linecap="round"/>
+  <line x1="130" y1="170" x2="500" y2="170" stroke="#4ff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+  <line x1="130" y1="170" x2="500" y2="170" stroke="#eff" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="130" cy="170" r="26" fill="url(#g)"/>
+  <circle cx="500" cy="170" r="30" fill="url(#g)"/>
+  <text x="130" y="225" fill="#9ee" font-size="14" text-anchor="middle">① pinch: anchor</text>
+  <text x="500" y="225" fill="#9ee" font-size="14" text-anchor="middle">② hold &amp; pull away, ③ release</text>
+  <text x="315" y="205" fill="#d8ffff" font-size="15" font-family="monospace" font-weight="600" text-anchor="middle">A3</text>
+  <text x="320" y="268" fill="#789" font-size="13" text-anchor="middle">thumb + index together, hold ~0.2 s</text>
+</svg>
