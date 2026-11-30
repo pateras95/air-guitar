@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="system-ui,sans-serif">
+  <rect width="640" height="330" fill="#05070d"/>
+  <text x="320" y="30" fill="#cfe" font-size="19" text-anchor="middle" font-weight="300" letter-spacing="3">ΚΛΙΜΑΚΑ ΚΙΘΑΡΑΣ: E A D G B E</text>
+  <g stroke-linecap="round">
+    <line x1="90" y1="75"  x2="570" y2="75"  stroke="#ff7ad0" stroke-width="3"/>
+    <line x1="90" y1="115" x2="500" y2="115" stroke="#ffb86b" stroke-width="3"/>
+    <line x1="90" y1="155" x2="430" y2="155" stroke="#ffe56b" stroke-width="3"/>
+    <line x1="90" y1="195" x2="360" y2="195" stroke="#7dff9c" stroke-width="3"/>
+    <line x1="90" y1="235" x2="290" y2="235" stroke="#6be8ff" stroke-width="3"/>
+    <line x1="90" y1="275" x2="220" y2="275" stroke="#a08bff" stroke-width="3"/>
+  </g>
+  <g font-family="monospace" font-size="16" font-weight="700" fill="#eaffff">
+    <text x="585" y="80">E2</text><text x="515" y="120">A2</text><text x="445" y="160">D3</text>
+    <text x="375" y="200">G3</text><text x="305" y="240">B3</text><text x="235" y="280">E4</text>
+  </g>
+  <text x="44" y="80" fill="#789" font-size="12" text-anchor="middle">μακριά</text>
+  <text x="44" y="280" fill="#789" font-size="12" text-anchor="middle">κοντή</text>
+  <text x="320" y="312" fill="#789" font-size="13" text-anchor="middle">όσο πιο μεγάλη η χορδή, τόσο πιο βαθιά η νότα (παίζουν οι ανοιχτές χορδές της κιθάρας)</text>
+</svg>

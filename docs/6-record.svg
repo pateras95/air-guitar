@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="system-ui,sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6bd"/></marker></defs>
+  <rect width="640" height="330" fill="#05070d"/>
+  <text x="320" y="30" fill="#cfe" font-size="19" text-anchor="middle" font-weight="300" letter-spacing="3">ΕΓΓΡΑΦΗ ΒΙΝΤΕΟ + ΗΧΟΥ (MP4)</text>
+  <rect x="470" y="46" width="150" height="30" rx="15" fill="#d22" stroke="#f88"/>
+  <text x="545" y="66" fill="#fff" font-size="14" text-anchor="middle" font-weight="600">■ 00:12  (R)</text>
+  <g font-size="12" fill="#cfe" text-anchor="middle">
+    <rect x="30" y="100" width="150" height="46" rx="8" fill="#0c1a22" stroke="#4aa"/><text x="105" y="128">κάμερα + νήματα φωτός</text>
+    <rect x="30" y="200" width="150" height="46" rx="8" fill="#0c1a22" stroke="#4aa"/><text x="105" y="228">ήχος του οργάνου (+ mic)</text>
+    <rect x="250" y="100" width="130" height="46" rx="8" fill="#101a2a" stroke="#6bd"/><text x="315" y="120">H.264</text><text x="315" y="136" fill="#789">30 fps · 6 Mbps</text>
+    <rect x="250" y="200" width="130" height="46" rx="8" fill="#101a2a" stroke="#6bd"/><text x="315" y="220">Opus</text><text x="315" y="236" fill="#789">stereo · 128 kbps</text>
+    <rect x="450" y="148" width="150" height="50" rx="8" fill="#14202e" stroke="#9ef"/><text x="525" y="170" font-weight="700">MP4</text><text x="525" y="187" fill="#789">ίδιο ρολόι χρόνου</text>
+  </g>
+  <g stroke="#6bd" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="180" y1="123" x2="248" y2="123"/><line x1="180" y1="223" x2="248" y2="223"/>
+    <path d="M380 123 C 420 123 420 160 448 168"/><path d="M380 223 C 420 223 420 190 448 180"/>
+  </g>
+  <text x="320" y="290" fill="#789" font-size="13" text-anchor="middle">το βίντεο κατεβαίνει αυτόματα όταν πατήσεις ξανά REC</text>
+  <text x="320" y="310" fill="#567" font-size="12" text-anchor="middle">εικόνα και ήχος παίρνουν χρονοσφραγίδες από το ίδιο ρολόι, ώστε να μένουν συγχρονισμένα</text>
+</svg>
