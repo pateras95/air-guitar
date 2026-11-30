@@ -12,5 +12,5 @@
   <text x="130" y="225" fill="#9ee" font-size="14" text-anchor="middle">① τσίμπημα: άγκυρα</text>
   <text x="500" y="225" fill="#9ee" font-size="14" text-anchor="middle">② κράτα &amp; απομάκρυνε, ③ άφησε</text>
   <text x="315" y="205" fill="#d8ffff" font-size="15" font-family="monospace" font-weight="600" text-anchor="middle">A3</text>
-  <text x="320" y="268" fill="#789" font-size="13" text-anchor="middle">αντίχειρας + δείκτης ενωμένοι, κράτημα ~0.16 s</text>
+  <text x="320" y="268" fill="#789" font-size="13" text-anchor="middle">αντίχειρας + δείκτης ενωμένοι, κράτημα ~0.2 s</text>
 </svg>

@@ -6,25 +6,40 @@
 <title>Air Strings</title>
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#cfe}
-  #video{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1);opacity:.28;filter:grayscale(1) contrast(1.1)}
+  #video{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1);opacity:.6}
   #c{position:fixed;inset:0;width:100%;height:100%}
   #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.75);text-align:center;padding:24px}
   #ui h1{margin:0;font-weight:300;letter-spacing:.3em;font-size:2rem}
   #ui p{margin:0;max-width:520px;line-height:1.5;opacity:.8}
   button{font:inherit;padding:12px 32px;border-radius:999px;border:1px solid #6ff;background:transparent;color:#6ff;cursor:pointer;font-size:1.1rem}
   button:hover{background:#6ff3}
+  #help{position:fixed;left:12px;top:10px;font-size:12px;line-height:1.55;background:rgba(0,0,0,.4);padding:8px 10px;border-radius:8px;border:1px solid #6ff3;pointer-events:none;max-width:300px}
+  #rec{position:fixed;right:12px;top:10px;z-index:5;padding:6px 16px;font-size:13px;border-color:#f66;color:#f88;background:rgba(0,0,0,.4)}
+  #rec.on{background:#d22;color:#fff;border-color:#f88}
   #hud{position:fixed;left:12px;bottom:10px;font-size:12px;opacity:.55;pointer-events:none;white-space:pre-line}
 </style>
 </head>
 <body>
 <video id="video" playsinline muted></video>
 <canvas id="c"></canvas>
+<div id="help">
+  <b>ΧΕΙΡΙΣΤΗΡΙΑ</b> <span style="opacity:.6">(H: απόκρυψη)</span><br>
+  <b>Τσίμπημα</b> (αντίχειρας + δείκτης, κράτα ~0.2 s) → νέα χορδή<br>
+  <b>Τσίμπημα στην άκρη χορδής</b> → αλλαγή νότας<br>
+  <b>Δύο χέρια, μία σε κάθε άκρη</b> → μετακίνηση χορδής<br>
+  <b>Γρήγορο πέρασμα</b> δαχτύλου → χτύπημα<br>
+  <b>Τσίμπημα σε εφέ</b> (πάνω) → σύρε σε χορδή → άφησε<br>
+  <b>Τσίμπημα στην ετικέτα εφέ</b> κάτω από τη χορδή → τράβα μακριά → αφαίρεση<br>
+  <span style="opacity:.8">S / 1–7 κλίμακα · I όργανο · M mic<br>K σκελετός · V φωτεινότητα βίντεο · C καθαρισμός<br>R εγγραφή βίντεο + ήχου</span>
+</div>
+<button id="rec" title="R">● REC</button>
 <div id="hud"></div>
 <div id="ui">
   <h1>AIR STRINGS</h1>
   <p><b>Τσίμπα</b> (αντίχειρας + δείκτης) για να ξεκινήσεις μια νέα χορδή. Κράτα το τσίμπημα και απομάκρυνε το χέρι για να την τεντώσεις· άφησέ το για να καρφωθεί στον χώρο. <b>Τσίμπα κοντά στην άκρη μιας υπάρχουσας χορδής</b> για να την ξανατραβήξεις και να αλλάξεις τη νότα της.<br>
+  <b>Εφέ:</b> τσίμπα ένα εφέ από την πάνω σειρά, σύρε το πάνω σε μια χορδή και άφησέ το (tremolo, vibrato, echo, loop). Για να βγάλεις ένα εφέ, τσίμπα την ετικέτα του κάτω από τη χορδή και τράβα την μακριά.<br>
   <b>Γρήγορο πέρασμα</b> δαχτύλου πάνω από χορδή την χτυπά: σπίθες + νότα. Δουλεύει και με τα δύο χέρια ταυτόχρονα.<br>
-  Πλήκτρα: <b>S</b> ή <b>1–6</b> κλίμακα · <b>M</b> μικρόφωνο (τα νήματα αντιδρούν σε ήχο) · <b>K</b> σκελετός χεριού · <b>C</b> καθαρισμός · <b>V</b> βίντεο on/off</p>
+  Πλήκτρα: <b>S</b> ή <b>1–7</b> κλίμακα · <b>I</b> όργανο · <b>M</b> μικρόφωνο (τα νήματα αντιδρούν σε ήχο) · <b>R</b> εγγραφή βίντεο + ήχου · <b>K</b> σκελετός χεριού · <b>C</b> καθαρισμός · <b>V</b> φωτεινότητα βίντεο</p>
   <button id="start">Έναρξη</button>
   <p id="msg"></p>
 </div>
@@ -47,8 +62,9 @@ function resize(){
 addEventListener('resize', resize); resize();
 
 // ---------- audio ----------
-let AC, master, outAn, micAn = null, micOn = false;
+let AC, master, outAn, recDest, micRec = null, micAn = null, micOn = false;
 const SCALES = [
+  {name: 'Κιθάρα (E A D G B E)', abs: [40, 45, 50, 55, 59, 64]}, // open strings of a standard-tuned guitar (MIDI)
   {name: 'Πεντατονική μείζων', n: [0, 2, 4, 7, 9]},
   {name: 'Πεντατονική ελάσσων', n: [0, 3, 5, 7, 10]},
   {name: 'Hijaz (ανατολίτικη)', n: [0, 1, 4, 5, 7, 8, 10]},
@@ -56,22 +72,29 @@ const SCALES = [
   {name: 'Ολοτονική', n: [0, 2, 4, 6, 8, 10]},
   {name: 'Χρωματική', n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]},
 ];
-let scaleIdx = 0, scaleShown = 0;
-function setScale(i){ scaleIdx = (i + SCALES.length) % SCALES.length; scaleShown = performance.now(); }
+let scaleIdx = 0, scaleShown = 0, toastText = '';
+function setScale(i){ scaleIdx = (i + SCALES.length) % SCALES.length; toastText = SCALES[scaleIdx].name; scaleShown = performance.now(); }
 function initAudio(){
-  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const ACtor = window.AudioContext || window.webkitAudioContext;
+  try { AC = new ACtor({sampleRate: 48000}); } catch (e) { AC = new ACtor(); }
   master = AC.createGain(); master.gain.value = 0.35;
   const comp = AC.createDynamicsCompressor();
   master.connect(comp); comp.connect(AC.destination);
   outAn = AC.createAnalyser(); outAn.fftSize = 512; master.connect(outAn);
+  recDest = AC.createMediaStreamDestination(); master.connect(recDest); // audio feed for recording
 }
 async function toggleMic(){
   if (!AC) return;
-  if (micOn) { micOn = false; return; }
+  if (micOn) { micOn = false; if (micRec) micRec.gain.value = 0; return; }
   try {
     const st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false}});
-    if (!micAn) { micAn = AC.createAnalyser(); micAn.fftSize = 512; AC.createMediaStreamSource(st).connect(micAn); }
-    micOn = true;
+    if (!micAn) {
+      micAn = AC.createAnalyser(); micAn.fftSize = 512;
+      const src = AC.createMediaStreamSource(st);
+      src.connect(micAn);
+      micRec = AC.createGain(); src.connect(micRec); micRec.connect(recDest); if (recTap) micRec.connect(recTap); // mic is included in recordings while it is ON
+    }
+    micOn = true; micRec.gain.value = 1;
   } catch (e) { console.warn('mic', e); }
 }
 const tbuf = new Uint8Array(512);
@@ -80,25 +103,90 @@ function rms(an){
   let s = 0; for (let i = 0; i < tbuf.length; i++) { const x = (tbuf[i] - 128) / 128; s += x * x; }
   return Math.sqrt(s / tbuf.length);
 }
-function pluckSound(freq, vel, pan){
-  if (!AC) return;
-  const sr = AC.sampleRate, n = Math.floor(sr * 1.6);
+const INSTRUMENTS = ['Κιθάρα','Άρπα', 'Μπουζούκι', 'Pad', 'Καμπάνες'];
+let instIdx = 0;
+function setInst(i){
+  instIdx = (i + INSTRUMENTS.length) % INSTRUMENTS.length;
+  toastText = 'Ήχος: ' + INSTRUMENTS[instIdx]; scaleShown = performance.now();
+}
+// Karplus-Strong plucked string; `soft` = number of smoothing passes on the initial noise (softer attack)
+// `pos` (0..0.5) = pluck position along the string: comb-filters the excitation, like picking nearer the bridge/neck
+function ksVoice(freq, dur, damp, soft, pos = 0){
+  const sr = AC.sampleRate, n = Math.floor(sr * dur);
   const buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0);
   const p = Math.max(2, Math.round(sr / freq));
   for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1;
-  const damp = 0.996;
+  if (pos > 0) { const k = Math.max(1, Math.round(p * pos)); for (let i = p - 1; i >= k; i--) d[i] -= d[i - k]; }
+  for (let pass = 0; pass < soft; pass++) for (let i = p - 1; i > 0; i--) d[i] = 0.5 * (d[i] + d[i - 1]);
   for (let i = p; i < n; i++) d[i] = damp * 0.5 * (d[i - p] + d[i - p + 1]);
-  const src = AC.createBufferSource(); src.buffer = buf;
-  const g = AC.createGain(); g.gain.value = Math.min(1, vel);
+  const src = AC.createBufferSource(); src.buffer = buf; return src;
+}
+function pluckSound(freq, vel, pan, fx = {}){
+  if (!AC) return;
+  const t0 = AC.currentTime;
+  const out = AC.createGain(); out.gain.value = Math.min(1, vel);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+  lp.frequency.value = 16000;
   const pn = AC.createStereoPanner ? AC.createStereoPanner() : null;
-  if (pn) { pn.pan.value = pan; src.connect(g); g.connect(pn); pn.connect(master); }
-  else { src.connect(g); g.connect(master); }
-  src.start();
+  if (instIdx === 0) { // guitar: acoustic body resonance
+    const body = AC.createBiquadFilter(); body.type = 'peaking';
+    body.frequency.value = 200; body.Q.value = 1.4; body.gain.value = 6;
+    lp.connect(body); body.connect(out);
+  } else lp.connect(out);
+  const sink = pn || master;
+  if (pn) { pn.pan.value = pan; pn.connect(master); }
+  out.connect(sink);
+  if (fx.echo) { // feedback delay
+    const dl = AC.createDelay(1), fb = AC.createGain(), wet = AC.createGain();
+    dl.delayTime.value = 0.28; fb.gain.value = 0.45; wet.gain.value = 0.6;
+    out.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(sink);
+  }
+  const voices = []; let end = 1.7;
+  const add = (node, gain) => { const g = AC.createGain(); g.gain.value = gain; node.connect(g); g.connect(lp); voices.push(node); };
+  switch (instIdx) {
+    case 1: add(ksVoice(freq, 2.6, 0.9993, 3), 2.2); end = 2.7; break; // harp
+    case 2: add(ksVoice(freq, 1.3, 0.9935, 0), 0.6); add(ksVoice(freq * 1.004, 1.3, 0.9935, 0), 0.6); end = 1.4; break; // bouzouki-ish double course
+    case 3: { // pad
+      const env = AC.createGain();
+      env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(0.4, t0 + 0.12);
+      env.gain.setValueAtTime(0.4, t0 + 0.5); env.gain.linearRampToValueAtTime(0, t0 + 2.0); env.connect(lp);
+      for (const m of [1, 1.005, 0.995]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq * m; o.connect(env); voices.push(o); }
+      end = 2.1; break;
+    }
+    case 4: { // bells (FM)
+      const car = AC.createOscillator(), mod = AC.createOscillator(), mg = AC.createGain(), env = AC.createGain();
+      car.frequency.value = freq; mod.frequency.value = freq * 3.5;
+      mg.gain.setValueAtTime(freq * 2.5, t0); mg.gain.exponentialRampToValueAtTime(1, t0 + 1.8);
+      env.gain.setValueAtTime(0.6, t0); env.gain.exponentialRampToValueAtTime(0.001, t0 + 2.6);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(env); env.connect(lp);
+      voices.push(car, mod); end = 2.7; break;
+    }
+    default: add(ksVoice(freq, 2.2, 0.9972, 1, 0.18), 1.3); end = 2.3; // guitar (default)
+  }
+  if (fx.tremolo) { // amplitude LFO
+    const tl = AC.createOscillator(), tg = AC.createGain(), v = Math.min(1, vel);
+    out.gain.value = v * 0.5; tg.gain.value = v * 0.45; tl.frequency.value = 6.5;
+    tl.connect(tg); tg.connect(out.gain); tl.start(t0); tl.stop(t0 + end + 0.1);
+  }
+  const depth = fx.vibrato ? 30 : 0; // cents
+  if (depth > 1) {
+    const lfo = AC.createOscillator(), lg = AC.createGain();
+    lfo.frequency.value = 5.5; lg.gain.value = depth; lfo.connect(lg);
+    voices.forEach(v => lg.connect(v.detune));
+    lfo.start(t0); lfo.stop(t0 + end + 0.1);
+  }
+  voices.forEach(v => { v.start(t0); v.stop(t0 + end + 0.1); });
 }
 function freqForLength(L){
   const diag = Math.hypot(W, H);
   const t = 1 - Math.min(1, L / (diag * 0.8));
-  const sc = SCALES[scaleIdx].n, total = sc.length * 3;
+  const S = SCALES[scaleIdx];
+  if (S.abs) { // absolute pitches (guitar open strings): long string = low note
+    const tt = 1 - Math.min(1, L / (diag * 0.55));
+    const gi = Math.min(S.abs.length - 1, Math.floor(tt * S.abs.length));
+    return 440 * Math.pow(2, (S.abs[gi] - 69) / 12);
+  }
+  const sc = S.n, total = sc.length * 3;
   const idx = Math.min(total - 1, Math.floor(t * total));
   const semis = sc[idx % sc.length] + 12 * Math.floor(idx / sc.length);
   return 110 * Math.pow(2, semis / 12);
@@ -117,30 +205,79 @@ function getHand(i){
 // ---------- strings ----------
 const strings = [];
 const MAX_PINNED = 28;
-let nextHue = 180, react = 0, micLevel = 0, outLevel = 0, prevMic = 0;
+let lastBeat = 0, nextHue = 180, react = 0, micLevel = 0, outLevel = 0, prevMic = 0;
 function makeString(a, b, hue){
-  return {ax:a.x, ay:a.y, bx:b.x, by:b.y, hue, amp:0, phase:Math.random()*6, sparks:[], cool:0, age:0, alpha:1, dying:false, pinned:true, drawing:false, owner:-1};
+  return {ax:a.x, ay:a.y, bx:b.x, by:b.y, hue, amp:0, phase:Math.random()*6, sparks:[], cool:0, age:0, alpha:1, dying:false, pinned:true, drawing:false, owner:-1, holders:{a:null, b:null}, fresh:false, fx:{}, lastStr:0.5, hot:false, tagPos:[]};
+}
+const EFFECTS = [
+  {id: 'tremolo', label: 'TREMOLO', hue: 330},
+  {id: 'vibrato', label: 'VIBRATO', hue: 50},
+  {id: 'echo', label: 'ECHO', hue: 190},
+  {id: 'loop', label: 'LOOP', hue: 120},
+];
+const chipPos = i => ({x: W * (0.34 + i * 0.11), y: 100}); // top row, comfortably inside the camera view
+function distToString(px, py, s){
+  const dx = s.bx - s.ax, dy = s.by - s.ay, L2 = dx * dx + dy * dy || 1;
+  const u = Math.max(0, Math.min(1, ((px - s.ax) * dx + (py - s.ay) * dy) / L2));
+  return Math.hypot(px - (s.ax + dx * u), py - (s.ay + dy * u));
+}
+function nearestString(px, py, maxD){
+  let best = null, bd = maxD;
+  for (const s of strings) { if (s.dying || s.drawing) continue; const d = distToString(px, py, s); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function dropChip(h){ // release a dragged effect chip: toggle that effect on the nearest string
+  const e = h.chip; h.chip = null;
+  if (e.pull) { // a tag pulled off its string: pulled far enough = remove the effect
+    if (distToString(h.mx, h.my, e.pull) > 70) {
+      e.pull.fx[e.id] = false; e.pull.amp = Math.max(e.pull.amp, 8);
+      toastText = `${e.label} OFF`; scaleShown = performance.now();
+    }
+    return;
+  }
+  const s = nearestString(h.mx, h.my, 70);
+  if (!s) return;
+  s.fx[e.id] = !s.fx[e.id];
+  toastText = `${e.label} ${s.fx[e.id] ? 'ON' : 'OFF'}`; scaleShown = performance.now();
+  s.amp = Math.max(s.amp, 10);
 }
 function startString(h, hi){
+  for (let i = 0; i < EFFECTS.length; i++) { // pinching an effect chip grabs it
+    const c = chipPos(i);
+    if (Math.hypot(c.x - h.mx, c.y - h.my) < 62) { h.chip = EFFECTS[i]; return; }
+  }
+  for (const s of strings) { // pinching an effect tag under a string grabs it for removal
+    if (s.dying || s.drawing) continue;
+    for (const tg of s.tagPos) if (Math.hypot(tg.x - h.mx, tg.y - h.my) < tg.r) {
+      h.chip = {...EFFECTS.find(x => x.id === tg.id), pull: s}; return;
+    }
+  }
   // pinching near the end of an existing string grabs it (re-tune it) instead of starting a new one
   let best = null, bd = 75, end = '';
   for (const s of strings) {
-    if (s.dying || s.drawing) continue;
+    if (s.dying || s.fresh) continue;
     const da = Math.hypot(s.ax - h.mx, s.ay - h.my), db = Math.hypot(s.bx - h.mx, s.by - h.my);
-    if (da < bd) { bd = da; best = s; end = 'a'; }
-    if (db < bd) { bd = db; best = s; end = 'b'; }
+    if (s.holders.a === null && da < bd) { bd = da; best = s; end = 'a'; }
+    if (s.holders.b === null && db < bd) { bd = db; best = s; end = 'b'; }
   }
-  if (best) { best.drawing = true; best.owner = hi; best.grab = end; best.lastTick = 0; best.lastFreq = 0; h.cur = best; return; }
+  // each end can be held by a different hand: hold both ends to move/rotate/stretch the whole string
+  if (best) { best.drawing = true; best.holders[end] = hi; best.lastTick = 0; best.lastFreq = 0; h.cur = best; h.curEnd = end; return; }
   nextHue = (nextHue + 47) % 360;
   const s = makeString({x:h.mx,y:h.my},{x:h.mx,y:h.my}, nextHue);
-  s.drawing = true; s.owner = hi;
-  strings.push(s); h.cur = s;
+  s.drawing = true; s.fresh = true; s.owner = hi;
+  strings.push(s); h.cur = s; h.curEnd = null;
   const alive = strings.filter(x => !x.dying);
   if (alive.length > MAX_PINNED) alive[0].dying = true;
 }
 function endString(h){
+  if (h.chip) { dropChip(h); return; }
   const s = h.cur; if (!s) return;
-  h.cur = null; s.drawing = false; s.grab = null;
+  h.cur = null;
+  if (h.curEnd) { // released one end of a grabbed string; if the other hand still holds the other end, keep going
+    s.holders[h.curEnd] = null; h.curEnd = null;
+    s.drawing = s.holders.a !== null || s.holders.b !== null;
+    if (s.drawing) return;
+  } else { s.drawing = false; s.fresh = false; }
   if (Math.hypot(s.bx - s.ax, s.by - s.ay) < 40) { s.dying = true; s.alpha = 0; return; }
   pluck(s, 0.35, 1, (s.bx / W) * 2 - 1); // soft ping when the string is released
 }
@@ -149,7 +286,12 @@ function pluck(s, strength, atT, pan){
   s.cool = 0.12;
   s.amp = Math.min(40, s.amp + 8 + strength * 26);
   const L = Math.hypot(s.bx - s.ax, s.by - s.ay);
-  pluckSound(freqForLength(L), 0.35 + strength * 0.65, pan);
+  s.lastStr = strength;
+  pluckSound(freqForLength(L), 0.35 + strength * 0.65, pan, s.fx);
+  if (s.fx.echo) for (let k = 1; k <= 3; k++) setTimeout(() => { // visual echoes of the string
+    s.amp = Math.min(40, s.amp + 8 / k);
+    for (let i = 0; i < 4; i++) s.sparks.push({t: Math.random(), v: (Math.random() - .5) * 2, life: 1 - k * 0.15, off: (Math.random() - .5) * 8, size: 1 + Math.random() * 2});
+  }, 280 * k);
   const nSp = 10 + Math.floor(strength * 22);
   for (let i = 0; i < nSp; i++) {
     const dir = i % 2 ? 1 : -1;
@@ -164,8 +306,7 @@ function segHit(p1x,p1y,p2x,p2y,p3x,p3y,p4x,p4y){
   return (u >= 0 && u <= 1 && t > 0.03 && t < 0.97) ? t : -1;
 }
 function updateString(s, dt){
-  s.age += dt; s.cool -= dt;
-  s.amp *= Math.exp(-dt * 2.4);
+  s.age += dt; s.cool -= dt;  s.amp *= Math.exp(-dt * 2.4);
   s.phase += dt * 55;
   for (const sp of s.sparks) { sp.t += sp.v * dt; sp.life -= dt * 1.1; }
   s.sparks = s.sparks.filter(sp => sp.life > 0 && sp.t > -0.05 && sp.t < 1.05);
@@ -186,6 +327,7 @@ function drawString(s, taut = 1){
   const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= N; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = `hsla(${s.hue},100%,60%,${0.10 * a + 0.12 * energy + 0.08 * react})`; ctx.lineWidth = 12 + energy * 10 + react * 14; path(); ctx.stroke();
+  if (s.hot) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 20; path(); ctx.stroke(); } // effect drop target
   ctx.strokeStyle = `hsla(${s.hue},100%,65%,${0.30 * a})`; ctx.lineWidth = 4; path(); ctx.stroke();
   ctx.strokeStyle = `hsla(${s.hue},60%,92%,${0.9 * a})`; ctx.lineWidth = 1.3; path(); ctx.stroke();
   // note label under the string
@@ -197,6 +339,23 @@ function drawString(s, taut = 1){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = `hsla(${s.hue},90%,88%,${Math.max(0, s.alpha) * (0.65 + 0.35 * energy)})`;
     ctx.fillText(name, lx, ly);
+    const ids = Object.keys(s.fx).filter(k => s.fx[k]);
+    s.tagPos = [];
+    if (ids.length) { // effect tags under the note: pinch one and pull it away to remove it
+      ctx.font = '600 10px system-ui';
+      const labels = ids.map(k => k.toUpperCase() + ' ×');
+      const ws = labels.map(l => ctx.measureText(l).width + 14);
+      let x0 = lx - (ws.reduce((a, b) => a + b, 0) + 6 * (ids.length - 1)) / 2;
+      const ty = ly + 20, al = Math.max(0, s.alpha);
+      ids.forEach((id, i) => {
+        const cx = x0 + ws[i] / 2;
+        ctx.strokeStyle = `hsla(${s.hue},80%,80%,${al * 0.6})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(x0, ty - 9, ws[i], 18, 9); ctx.stroke();
+        ctx.fillStyle = `hsla(${s.hue},80%,85%,${al * 0.9})`; ctx.fillText(labels[i], cx, ty);
+        s.tagPos.push({id, x: cx, y: ty, r: Math.max(34, ws[i] / 2 + 8)});
+        x0 += ws[i] + 6;
+      });
+    }
   }
   // sparks
   for (const sp of s.sparks) {
@@ -268,10 +427,13 @@ function frame(now){
       if (h.pinch) {
         if (pd > 0.4) { endString(h); h.pinch = false; }
       } else {
-        const calm = h.speed < H * 0.8 && now - (h.lastPluck || 0) > 500 && now - h.lastPin > 250;
-        if (pd < 0.18 && calm) {
+        const calm = h.speed < H * 0.6 && now - (h.lastPluck || 0) > 500 && now - h.lastPin > 250;
+        // reject a closed fist: at least one of the other fingers must be extended
+        const dw = a => Math.hypot(lm[a].raw.x - lm[0].raw.x, lm[a].raw.y - lm[0].raw.y);
+        const open = [[12, 10], [16, 14], [20, 18]].filter(([tp, pp]) => dw(tp) > dw(pp) * 1.0).length >= 1;
+        if (pd < 0.17 && calm && open) {
           if (!h.cand) h.cand = now;
-          if (now - h.cand > 160) { h.pinch = true; h.cand = 0; h.lastPin = now; startString(h, i); } // must hold ~0.16s
+          if (now - h.cand > 200) { h.pinch = true; h.cand = 0; h.lastPin = now; startString(h, i); } // must hold ~0.2s
         } else h.cand = 0;
       }
     }
@@ -280,14 +442,25 @@ function frame(now){
   // strings being drawn follow their pinch point
   for (const h of hands) if (h && h.cur) {
     const s = h.cur;
-    if (s.grab === 'a') { s.ax = h.mx; s.ay = h.my; } else { s.bx = h.mx; s.by = h.my; }
-    if (s.grab) { // while re-tuning, tick each time the note changes
+    if (h.curEnd === 'a') { s.ax = h.mx; s.ay = h.my; } else { s.bx = h.mx; s.by = h.my; }
+    if (h.curEnd) { // while re-tuning, tick each time the note changes
       const f = freqForLength(Math.hypot(s.bx - s.ax, s.by - s.ay));
       if (f !== s.lastFreq && now - s.lastTick > 110) {
         s.lastFreq = f; s.lastTick = now; s.amp = Math.max(s.amp, 8);
         pluckSound(f, 0.3, (h.mx / W) * 2 - 1);
       }
     }
+  }
+
+  // effect chips: highlight the string under a dragged chip
+  for (const s of strings) s.hot = false;
+  for (const h of hands) if (h && h.chip && !h.chip.pull) { const t = nearestString(h.mx, h.my, 70); if (t) t.hot = true; }
+
+  // loop effect: looped strings re-pluck themselves on a shared beat
+  const beat = Math.floor(now / 1200);
+  if (beat !== lastBeat) {
+    lastBeat = beat;
+    for (const s of strings) if (s.fx.loop && !s.dying && !s.drawing) { s.cool = 0; pluck(s, Math.max(0.4, s.lastStr * 0.85), 0.5, ((s.ax + s.bx) / W) - 1); }
   }
 
   // audio levels
@@ -312,7 +485,7 @@ function frame(now){
     if (speed < H * 0.9) continue;
     const strength = Math.min(1, speed / (H * 4));
     for (const s of all) {
-      if (s.drawing && s.owner === hi) continue; // a hand can't pluck the string it's drawing
+      if (s.drawing && (s.owner === hi || s.holders.a === hi || s.holders.b === hi)) continue; // a hand can't pluck the string it's drawing
       const u = segHit(t.px, t.py, t.x, t.y, s.ax, s.ay, s.bx, s.by);
       if (u >= 0) { pluck(s, strength, u, (t.x / W) * 2 - 1); hands[hi].lastPluck = now; }
     }
@@ -341,12 +514,184 @@ function frame(now){
   }
   ctx.globalCompositeOperation = 'source-over';
 
-  hud.textContent = `fps ${fps.toFixed(0)}  hands ${tipsAll.length / 5}  strings ${strings.length}\nκλίμακα: ${SCALES[scaleIdx].name}${micOn ? '  · mic ON' : ''}`;
+  EFFECTS.forEach((e, i) => { // effect chips (right column)
+    const c = chipPos(i);
+    const held = hands.some(h => h && h.chip === e);
+    const active = strings.some(s => s.fx[e.id]);
+    ctx.lineWidth = 2; ctx.strokeStyle = `hsla(${e.hue},90%,70%,${held ? 1 : 0.6})`;
+    ctx.fillStyle = `hsla(${e.hue},90%,50%,${held ? 0.35 : active ? 0.2 : 0.1})`;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 34, 0, 6.3); ctx.fill(); ctx.stroke();
+    ctx.font = '600 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = `hsla(${e.hue},90%,88%,.95)`; ctx.fillText(e.label, c.x, c.y);
+  });
+  for (const h of hands) if (h && h.chip) { // ghost chip following the pinch
+    ctx.strokeStyle = `hsla(${h.chip.hue},95%,75%,.95)`; ctx.fillStyle = `hsla(${h.chip.hue},95%,55%,.4)`;
+    ctx.beginPath(); ctx.arc(h.mx, h.my, 30, 0, 6.3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '600 11px system-ui'; ctx.fillText(h.chip.label, h.mx, h.my);
+  }
+  hud.textContent = `fps ${fps.toFixed(0)}  hands ${tipsAll.length / 5}  strings ${strings.length}\nκλίμακα: ${SCALES[scaleIdx].name}${micOn ? '  · mic ON' : ''}\nήχος: ${INSTRUMENTS[instIdx]}`;
   if (now - scaleShown < 1800) { // brief on-screen scale name
     ctx.fillStyle = `rgba(200,255,255,${1 - (now - scaleShown) / 1800})`;
     ctx.font = '300 28px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(SCALES[scaleIdx].name, W / 2, 60);
+    ctx.fillText(toastText, W / 2, H - 70);
   }
+  if (recActive) recFrame(now);
+}
+
+// ---------- recording: MP4 (H.264 + Opus) via WebCodecs, MediaRecorder as fallback ----------
+const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm';
+const recBtn = document.getElementById('rec');
+const rc = document.createElement('canvas'), rctx = rc.getContext('2d');
+let recActive = false, recBusy = false, recMode = null, recStart = 0, lastEnc = 0, recFrames = 0;
+let mux = null, vEnc = null, aEnc = null, recTap = null, recMute = null, recClock = null;
+let mr = null, mrChunks = [];
+const toast = s => { toastText = s; scaleShown = performance.now(); };
+
+function drawRecFrame(){ // composite: mirrored camera (natural colors) + the light canvas
+  rctx.fillStyle = '#000'; rctx.fillRect(0, 0, rc.width, rc.height);
+  const vo = parseFloat(getComputedStyle(video).opacity);
+  if (vo > 0 && video.readyState >= 2) {
+    rctx.save(); rctx.globalAlpha = vo;
+    rctx.translate(rc.width, 0); rctx.scale(-1, 1);
+    rctx.drawImage(video, 0, 0, rc.width, rc.height);
+    rctx.restore();
+  }
+  rctx.drawImage(cv, 0, 0, rc.width, rc.height);
+}
+
+// AudioWorklet that taps the master output as raw PCM, so audio gets timestamps from the audio clock
+const TAP_SRC = `
+class RecTap extends AudioWorkletProcessor {
+  constructor(){ super(); this.l = []; this.r = []; this.n = 0; this.f0 = 0; }
+  process(inputs){
+    const inp = inputs[0] || [];
+    const l = inp[0] || new Float32Array(128), r = inp[1] || l;
+    if (this.n === 0) this.f0 = currentFrame;
+    this.l.push(new Float32Array(l)); this.r.push(new Float32Array(r)); this.n += l.length;
+    if (this.n >= 4096) {
+      const L = new Float32Array(this.n), R = new Float32Array(this.n);
+      let o = 0;
+      for (let i = 0; i < this.l.length; i++) { L.set(this.l[i], o); R.set(this.r[i], o); o += this.l[i].length; }
+      this.port.postMessage({frame: this.f0, l: L, r: R}, [L.buffer, R.buffer]);
+      this.l = []; this.r = []; this.n = 0;
+    }
+    return true;
+  }
+}
+registerProcessor('rec-tap', RecTap);`;
+let tapReady = false;
+async function ensureTap(){
+  if (tapReady) return;
+  const url = URL.createObjectURL(new Blob([TAP_SRC], {type: 'text/javascript'}));
+  await AC.audioWorklet.addModule(url); URL.revokeObjectURL(url); tapReady = true;
+}
+
+async function startMp4(){
+  if (!window.VideoEncoder || !window.AudioEncoder || !AC.audioWorklet) throw new Error('WebCodecs not available');
+  const {Muxer, ArrayBufferTarget} = await import(MUXER_URL);
+  const vcfg = {codec: 'avc1.640032', width: rc.width, height: rc.height, bitrate: 6000000, framerate: 30};
+  const acfg = {codec: 'opus', sampleRate: AC.sampleRate, numberOfChannels: 2, bitrate: 128000};
+  if (!(await VideoEncoder.isConfigSupported(vcfg)).supported) throw new Error('H.264 not supported');
+  if (!(await AudioEncoder.isConfigSupported(acfg)).supported) throw new Error('Opus not supported');
+  await ensureTap();
+  const m = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: {codec: 'avc', width: rc.width, height: rc.height},
+    audio: {codec: 'opus', sampleRate: AC.sampleRate, numberOfChannels: 2},
+    fastStart: 'in-memory', firstTimestampBehavior: 'cross-track-offset',
+  });
+  vEnc = new VideoEncoder({output: (c, meta) => m.addVideoChunk(c, meta), error: e => console.error('video encoder', e)});
+  vEnc.configure(vcfg);
+  aEnc = new AudioEncoder({output: (c, meta) => m.addAudioChunk(c, meta), error: e => console.error('audio encoder', e)});
+  aEnc.configure(acfg);
+  recTap = new AudioWorkletNode(AC, 'rec-tap', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2]});
+  recMute = AC.createGain(); recMute.gain.value = 0;
+  recTap.connect(recMute); recMute.connect(AC.destination); // keeps the worklet pulled, outputs silence
+  master.connect(recTap); if (micRec) micRec.connect(recTap);
+  recStart = performance.now();
+  const ot = AC.getOutputTimestamp();
+  recClock = ot.performanceTime > 0 ? {ctx: ot.contextTime, perf: ot.performanceTime} : {ctx: AC.currentTime, perf: performance.now()};
+  lastEnc = 0; recFrames = 0; mux = m; recMode = 'mp4';
+  recTap.port.onmessage = ev => { // PCM block -> same timeline as the video frames (performance.now clock)
+    if (recMode !== 'mp4' || !aEnc || aEnc.state !== 'configured') return;
+    let {frame, l, r} = ev.data; const sr = AC.sampleRate;
+    let ts = recClock.perf + (frame / sr - recClock.ctx) * 1000 - recStart;
+    if (ts + (l.length / sr) * 1000 <= 0) return;
+    if (ts < 0) { const skip = Math.round((-ts / 1000) * sr); l = l.subarray(skip); r = r.subarray(skip); ts = 0; }
+    const n = l.length, data = new Float32Array(2 * n); data.set(l, 0); data.set(r, n);
+    const ad = new AudioData({format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(ts * 1000), data});
+    aEnc.encode(ad); ad.close();
+  };
+}
+function cleanupMp4(){
+  try { if (vEnc && vEnc.state !== 'closed') vEnc.close(); } catch (e) {}
+  try { if (aEnc && aEnc.state !== 'closed') aEnc.close(); } catch (e) {}
+  try { if (recTap) { master.disconnect(recTap); if (micRec) micRec.disconnect(recTap); recTap.disconnect(); } if (recMute) recMute.disconnect(); } catch (e) {}
+  vEnc = aEnc = recTap = recMute = mux = null;
+}
+function startMediaRecorder(){ // fallback when WebCodecs/H.264/Opus aren't available
+  const types = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  const mime = types.find(ty => MediaRecorder.isTypeSupported(ty)) || '';
+  const stream = new MediaStream([...rc.captureStream(30).getVideoTracks(), ...recDest.stream.getAudioTracks()]);
+  mr = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 6000000} : {videoBitsPerSecond: 6000000});
+  mrChunks = [];
+  mr.ondataavailable = e => { if (e.data.size) mrChunks.push(e.data); };
+  mr.start(1000); recStart = performance.now(); recMode = 'mr';
+}
+async function startRec(){
+  if (recActive || recBusy) return;
+  if (!AC) { toast('Πάτα πρώτα Έναρξη'); return; }
+  recBusy = true;
+  rc.width = Math.round(W / 2) * 2; rc.height = Math.round(H / 2) * 2;
+  drawRecFrame();
+  try { await startMp4(); }
+  catch (e) {
+    console.warn('MP4 recorder unavailable, falling back to MediaRecorder:', e); cleanupMp4();
+    try { startMediaRecorder(); } catch (e2) { console.error(e2); toast('Η εγγραφή δεν υποστηρίζεται'); recBusy = false; return; }
+  }
+  recActive = true; recBusy = false; recBtn.classList.add('on');
+}
+function download(blob, ext){
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `air-strings-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Η εγγραφή αποθηκεύτηκε (.' + ext + ')');
+}
+async function stopRec(){
+  if (!recActive || recBusy) return;
+  recBusy = true; recActive = false; recBtn.textContent = '… αποθήκευση';
+  try {
+    if (recMode === 'mp4') {
+      try { master.disconnect(recTap); if (micRec) micRec.disconnect(recTap); } catch (e) {}
+      recTap.port.onmessage = null;
+      await vEnc.flush(); await aEnc.flush();
+      vEnc.close(); aEnc.close();
+      mux.finalize();
+      const buf = mux.target.buffer;
+      cleanupMp4();
+      download(new Blob([buf], {type: 'video/mp4'}), 'mp4');
+    } else {
+      await new Promise(res => { mr.onstop = res; mr.stop(); });
+      const type = mr.mimeType || 'video/webm';
+      download(new Blob(mrChunks, {type}), type.includes('mp4') ? 'mp4' : 'webm');
+    }
+  } catch (e) { console.error(e); toast('Σφάλμα στην αποθήκευση της εγγραφής'); cleanupMp4(); }
+  recMode = null; recBusy = false; recBtn.classList.remove('on'); recBtn.textContent = '● REC';
+}
+function toggleRec(){ recActive ? stopRec() : startRec(); }
+recBtn.onclick = toggleRec;
+function recFrame(now){ // called every animation frame while recording
+  const sec = Math.floor((now - recStart) / 1000);
+  recBtn.textContent = `■ ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  if (recMode === 'mp4') {
+    if (!vEnc || vEnc.state !== 'configured' || now - lastEnc < 1000 / 30 - 2 || vEnc.encodeQueueSize > 6) return;
+    lastEnc = now; drawRecFrame();
+    const vf = new VideoFrame(rc, {timestamp: Math.max(0, Math.round((now - recStart) * 1000))});
+    vEnc.encode(vf, {keyFrame: recFrames++ % 60 === 0}); vf.close();
+  } else drawRecFrame();
 }
 
 // ---------- start ----------
@@ -367,13 +712,17 @@ document.getElementById('start').onclick = async () => {
     console.error(e);
   }
 };
+const VID_LEVELS = [0.6, 0.85, 0.35, 0]; let vidIdx = 0;
 addEventListener('keydown', e => {
   if (e.key === 'c' || e.key === 'C') { strings.length = 0; hands.forEach(h => h && (h.cur = null)); }
   if (e.key === 's' || e.key === 'S') setScale(scaleIdx + 1);
   if (e.key >= '1' && e.key <= String(SCALES.length)) setScale(+e.key - 1);
   if (e.key === 'm' || e.key === 'M') toggleMic();
   if (e.key === 'k' || e.key === 'K') showSkel = !showSkel;
-  if (e.key === 'v' || e.key === 'V') video.style.opacity = video.style.opacity === '0' ? '.28' : '0';
+  if (e.key === 'i' || e.key === 'I') setInst(instIdx + 1);
+  if (e.key === 'r' || e.key === 'R') toggleRec();
+  if (e.key === 'h' || e.key === 'H') { const hp = document.getElementById('help'); hp.style.display = hp.style.display === 'none' ? 'block' : 'none'; }
+  if (e.key === 'v' || e.key === 'V') { vidIdx = (vidIdx + 1) % VID_LEVELS.length; video.style.opacity = VID_LEVELS[vidIdx]; toastText = 'Βίντεο: ' + (VID_LEVELS[vidIdx] ? Math.round(VID_LEVELS[vidIdx] * 100) + '%' : 'κρυφό'); scaleShown = performance.now(); }
 });
 requestAnimationFrame(frame);
 </script>
