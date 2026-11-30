@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui,sans-serif">
+  <defs>
+    <radialGradient id="s"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fa4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="300" fill="#05070d"/>
+  <text x="320" y="34" fill="#cfe" font-size="20" text-anchor="middle" font-weight="300" letter-spacing="3">2 · ΓΡΗΓΟΡΟ ΠΕΡΑΣΜΑ = ΧΤΥΠΗΜΑ</text>
+  <path d="M110 170 Q 310 120 510 170" fill="none" stroke="#f9a" stroke-opacity=".25" stroke-width="14" stroke-linecap="round"/>
+  <path d="M110 170 Q 310 120 510 170" fill="none" stroke="#fee" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M110 170 Q 310 220 510 170" fill="none" stroke="#fee" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <circle cx="230" cy="147" r="9" fill="url(#s)"/><circle cx="300" cy="138" r="12" fill="url(#s)"/><circle cx="395" cy="143" r="8" fill="url(#s)"/>
+  <path d="M300 60 L 300 250" stroke="#4ff" stroke-width="2" stroke-dasharray="6 5"/>
+  <polygon points="300,258 293,244 307,244" fill="#4ff"/>
+  <circle cx="300" cy="60" r="12" fill="#4ff" fill-opacity=".5"/>
+  <text x="318" y="82" fill="#9ee" font-size="14">δάχτυλο</text>
+  <text x="320" y="285" fill="#789" font-size="13" text-anchor="middle">η χορδή πάλλεται, βγάζει σπίθες και παίζει νότα της κλίμακας</text>
+</svg>
